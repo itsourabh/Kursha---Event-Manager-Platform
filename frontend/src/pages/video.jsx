@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import API_BASE from '../api';
+import API_BASE, { resolveAssetUrl } from '../api';
 import '../style/global.css';
 
 async function apiRequest(path, token, options = {}) {
@@ -55,11 +55,7 @@ function VideoPost({ post, token }) {
   const [actionMessage, setActionMessage] = useState('');
   const [actionLoginRequired, setActionLoginRequired] = useState(false);
   const [actionBusy, setActionBusy] = useState('');
-  const poster = post.imageUrl || (post.coverMedia?.url
-    ? post.coverMedia.url.startsWith('http')
-      ? post.coverMedia.url
-      : `${API_BASE}${post.coverMedia.url}`
-    : undefined);
+  const poster = resolveAssetUrl(post.imageUrl || post.coverMedia?.url) || undefined;
 
   useEffect(() => {
     setLiked(Boolean(post.liked));

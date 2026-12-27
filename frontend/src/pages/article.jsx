@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import CategoryFilter from '../component/CategoryFilter';
-import API_BASE from '../api';
+import API_BASE, { resolveAssetUrl } from '../api';
 import '../style/global.css';
 
 function ArticleCover({ media, imageUrl, title }) {
-  const src = imageUrl || (media?.url
-    ? media.url.startsWith('http') ? media.url : `${API_BASE}${media.url}`
-    : '');
+  const src = resolveAssetUrl(imageUrl || media?.url);
   if (!src) return <div className="blog-card__placeholder" aria-label="No cover image" />;
 
   return <img alt={media?.altText || title} className="blog-card__image" src={src} />;

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import API_BASE from '../api';
+import API_BASE, { resolveAssetUrl } from '../api';
 import './Admin.css';
 import '../style/global.css';
 
-const contentTypes = ['blogs', 'news', 'articles', 'videos'];
+const contentTypes = ['blogs', 'articles', 'videos'];
+const contentLabels = { blogs: 'Blog', articles: 'Article', videos: 'Video' };
 
 const emptyForm = {
   title: '',
@@ -39,7 +40,7 @@ async function apiRequest(path, token, options = {}) {
 function Admin() {
   const token = localStorage.getItem('kurshaToken') || '';
   const [activeType, setActiveType] = useState('blogs');
-  const [items, setItems] = useState({ blogs: [], news: [], articles: [], videos: [] });
+  const [items, setItems] = useState({ blogs: [], articles: [], videos: [] });
   const [categories, setCategories] = useState([]);
   const [accounts, setAccounts] = useState([]);
   const [form, setForm] = useState(emptyForm);
@@ -59,7 +60,7 @@ function Admin() {
 
   useEffect(() => {
     if (!token.trim()) {
-      setItems({ blogs: [], news: [], articles: [], videos: [] });
+      setItems({ blogs: [], articles: [], videos: [] });
       setAccounts([]);
       return undefined;
     }
@@ -174,7 +175,7 @@ function Admin() {
       setError('Enter a bearer token from your login response first.');
       return;
     }
-    const needsImage = ['blogs', 'news', 'articles'].includes(activeType);
+    const needsImage = ['blogs', 'articles'].includes(activeType);
     if (needsImage && !image && !form.imageUrl.trim() && !editingItem?.coverMedia) {
       setError('Choose an image file or enter an image URL.');
       return;
@@ -204,7 +205,7 @@ function Admin() {
         status: form.status,
       };
       if (coverMedia) content.coverMedia = coverMedia;
-      if (['blogs', 'news', 'articles', 'videos'].includes(activeType)) {
+      if (['blogs', 'articles', 'videos'].includes(activeType)) {
         content.imageUrl = form.imageUrl.trim();
         if (form.imageUrl.trim()) content.coverMedia = null;
       }
@@ -215,13 +216,13 @@ function Admin() {
           method: 'PUT',
           body: JSON.stringify(content),
         });
-        setMessage(`${activeType === 'blogs' ? 'Blog' : activeType === 'news' ? 'News post' : activeType === 'articles' ? 'Article' : 'Video'} updated successfully.`);
+        setMessage(`${contentLabels[activeType]} updated successfully.`);
       } else {
         await apiRequest(`/api/content/${activeType}`, token.trim(), {
           method: 'POST',
           body: JSON.stringify(content),
         });
-        setMessage(`${activeType === 'blogs' ? 'Blog' : activeType === 'news' ? 'News post' : activeType === 'articles' ? 'Article' : 'Video'} published successfully.`);
+        setMessage(`${contentLabels[activeType]} published successfully.`);
       }
 
       resetForm();
@@ -325,7 +326,7 @@ function Admin() {
       await apiRequest(`/api/content/${type}/${item._id}`, token.trim(), {
         method: 'DELETE',
       });
-      setMessage(`${type === 'blogs' ? 'Blog' : type === 'news' ? 'News post' : type === 'articles' ? 'Article' : 'Video'} deleted successfully.`);
+      setMessage(`${contentLabels[type]} deleted successfully.`);
       setReloadKey((current) => current + 1);
       if (editingItem?._id === item._id) resetForm();
     } catch (requestError) {
@@ -335,20 +336,16 @@ function Admin() {
 
   const activeItems = items[activeType] || [];
   const formTitle = editingItem
-    ? `Update ${activeType === 'blogs' ? 'blog' : activeType === 'news' ? 'news post' : activeType === 'articles' ? 'article' : 'video'}`
-    : activeType === 'blogs'
-      ? 'Create blog'
-      : activeType === 'news'
-        ? 'Create news post'
-        : activeType === 'articles'
-          ? 'Create article'
-          : 'Publish video';
+    ? `Update ${contentLabels[activeType].toLowerCase()}`
+    : activeType === 'videos'
+      ? 'Publish video'
+      : `Create ${contentLabels[activeType].toLowerCase()}`;
 
   return (
     <main className="admin-page">
       <header className="admin-page__header">
         <h1>Content admin</h1>
-        <p>Create and manage blogs, news, articles, and video posts.</p>
+        <p>Create and manage blogs, articles, and video posts.</p>
       </header>
 
       {!token.trim() && (
@@ -367,7 +364,7 @@ function Admin() {
             role="tab"
             type="button"
           >
-            {type === 'blogs' ? 'Blogs' : type === 'news' ? 'News' : type === 'articles' ? 'Articles' : type === 'videos' ? 'Videos' : type === 'accounts' ? 'Create account' : 'All accounts'}
+            {type === 'accounts' ? 'Create account' : type === 'all-accounts' ? 'All accounts' : `${contentLabels[type]}s`}
           </button>
         ))}
       </div>
@@ -587,7 +584,7 @@ function Admin() {
             />
           </label>
 
-          {['blogs', 'news', 'articles'].includes(activeType) && (
+          {['blogs', 'articles'].includes(activeType) && (
             <label>
               Category
               <select
@@ -627,7 +624,7 @@ function Admin() {
             />
           </label>
 
-          {['blogs', 'news', 'articles', 'videos'].includes(activeType) && (
+          {['blogs', 'articles', 'videos'].includes(activeType) && (
             <label>
               {activeType === 'videos' ? 'Video thumbnail URL (optional)' : 'Image URL (use file upload or URL)'}
               <input
@@ -646,16 +643,14 @@ function Admin() {
             <img
               alt={editingItem.title || 'Current cover'}
               className="admin-form__preview"
-              src={editingItem.imageUrl}
+              src={resolveAssetUrl(editingItem.imageUrl)}
             />
           )}
           {editingItem?.coverMedia?.url && !editingItem.imageUrl && !image && (
             <img
               alt={editingItem.coverMedia.altText || 'Current cover'}
               className="admin-form__preview"
-              src={editingItem.coverMedia.url.startsWith('http')
-                ? editingItem.coverMedia.url
-                : `${API_BASE}${editingItem.coverMedia.url}`}
+              src={resolveAssetUrl(editingItem.coverMedia.url)}
             />
           )}
 
@@ -686,7 +681,7 @@ function Admin() {
 
       {contentTypes.includes(activeType) && <section className="admin-content-list" aria-labelledby="content-list-title">
         <h2 id="content-list-title">
-          {activeType === 'blogs' ? 'Existing blogs' : activeType === 'news' ? 'Existing news' : activeType === 'articles' ? 'Existing articles' : 'Posted videos'}
+          {activeType === 'videos' ? 'Posted videos' : `Existing ${contentLabels[activeType].toLowerCase()}s`}
         </h2>
         {!token.trim() && <p>Enter your token to load content.</p>}
         {loading && <p>Loading content…</p>}
@@ -698,7 +693,7 @@ function Admin() {
                 <img
                   alt={item.coverMedia?.altText || item.title}
                   className="admin-item__image"
-                  src={item.imageUrl || (item.coverMedia.url.startsWith('http') ? item.coverMedia.url : `${API_BASE}${item.coverMedia.url}`)}
+                  src={resolveAssetUrl(item.imageUrl || item.coverMedia.url)}
                 />
               )}
               <div className="admin-item__details">
@@ -707,7 +702,7 @@ function Admin() {
                 {item.category?.name && <span className="content-category">{item.category.name}</span>}
                 <span className="admin-item__status">{item.status}</span>
               </div>
-              {['blogs', 'news', 'articles'].includes(activeType) && (
+              {['blogs', 'articles'].includes(activeType) && (
                 <div className="admin-item__actions">
                   <button className="admin-button admin-button--secondary" onClick={() => startEditingItem(item, activeType)} type="button">
                     Edit
@@ -724,5 +719,4 @@ function Admin() {
     </main>
   );
 }
-
 export default Admin;
