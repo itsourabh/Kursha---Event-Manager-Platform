@@ -5,10 +5,10 @@ Express and MongoDB backend for the KURSHA site. It provides authentication, hie
 ## Run it
 
 1. Install dependencies with `npm install` from this directory.
-2. Copy `.env.example` to `.env` and set `MONGO_URI`, a private `JWT_SECRET`, and `FRONTEND_URL` to the frontend origin. Comma-separate multiple frontend origins.
+2. Copy `.env.example` to `.env` and set `MONGO_URI`, a private `JWT_SECRET`, `FRONTEND_URL` to the frontend origin, and the Cloudinary credentials. Comma-separate multiple frontend origins.
 3. Run `npm run dev`.
 
-The server connects to MongoDB before it starts listening. Uploaded files are stored in `backend/uploads` and served at `/uploads/<filename>`.
+The server connects to MongoDB before it starts listening. Uploaded files are stored in Cloudinary; existing local uploads continue to use `/uploads/<filename>`.
 
 To add the default news and article categories, sample categories, published content, and upcoming calendar events to MongoDB, run `npm run seed` from this directory. The seed script updates its sample records on reruns and does not delete existing data.
 To add or update only the default categories without creating sample content or calendar events, run `npm run seed:categories` from this directory.
