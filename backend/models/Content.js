@@ -7,6 +7,7 @@ const contentSchema = new mongoose.Schema({
   summary: { type: String, trim: true, maxlength: 500, default: "" },
   body: { type: String, default: "" },
   category: { type: mongoose.Schema.Types.ObjectId, ref: "Category", default: null },
+  subcategory: { type: mongoose.Schema.Types.ObjectId, ref: "Category", default: null },
   coverMedia: { type: mongoose.Schema.Types.ObjectId, ref: "Media", default: null },
   imageUrl: {
     type: String,

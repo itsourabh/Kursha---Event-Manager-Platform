@@ -32,7 +32,7 @@ body {
 
 .home-section__title {
   color: var(--kursha-accent);
-  font-size: 1.8rem;
+  font-size: 1.65rem;
   line-height: 1.25;
   margin: 0 0 28px;
 }
@@ -102,14 +102,14 @@ body {
 
 .home-card__title {
   color: var(--kursha-text);
-  font-size: 1.4rem;
+  font-size: 1.3rem;
   line-height: 1.4;
   margin: 12px 0 22px;
 }
 
 .home-card__description {
   color: var(--kursha-muted);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   line-height: 1.5;
   margin: 0;
 }
@@ -311,6 +311,10 @@ body {
   margin: 0 0 22px;
 }
 
+.blogs-page > h1 {
+  font-size: clamp(1.65rem, 3.5vw, 2rem);
+}
+
 .blogs-page__message {
   color: var(--kursha-muted);
 }
@@ -334,88 +338,27 @@ body {
 }
 
 .content-category-filter__control {
+  display: grid;
+  gap: 6px;
   position: relative;
   width: min(320px, 100%);
 }
 
 .content-category-filter__trigger {
-  align-items: center;
+  appearance: auto;
   background: var(--kursha-surface);
   border: 1px solid var(--kursha-border);
   border-radius: 7px;
   color: var(--kursha-text);
-  font: inherit;
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 10px;
-  text-align: left;
-  width: 100%;
-}
-
-.content-category-filter__trigger,
-.content-category-filter__option {
   cursor: pointer;
-}
-
-.content-category-filter__menu {
-  background: var(--kursha-surface);
-  border: 1px solid var(--kursha-border);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
-  left: 0;
-  padding: 8px;
-  position: absolute;
-  top: calc(100% + 6px);
-  width: 100%;
-  z-index: 20;
-}
-
-.content-category-filter__search {
-  background: #1e1817;
-  border: 1px solid var(--kursha-border);
-  border-radius: 6px;
-  color: var(--kursha-text);
   font: inherit;
   padding: 8px 10px;
   width: 100%;
 }
 
-.content-category-filter__options {
-  display: grid;
-  margin-top: 6px;
-  max-height: 12rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.content-category-filter__option {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  border-radius: 5px;
-  color: var(--kursha-text);
-  display: flex;
-  font: inherit;
-  height: 2.4rem;
-  min-height: 2.4rem;
-  padding: 0 10px;
-  overflow: hidden;
-  padding: 8px 10px;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  width: 100%;
-}
-
-.content-category-filter__option:hover,
-.content-category-filter__option.is-selected {
-  background: rgb(255 166 64 / 15%);
-  color: var(--kursha-accent);
-}
-
-.content-category-filter__empty {
-  color: var(--kursha-muted);
-  margin: 8px 10px;
+.content-category-filter__trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 @media (max-width: 600px) {
@@ -440,7 +383,7 @@ body {
 
 .blog-grid {
   display: grid;
-  gap: 18px;
+  gap: 16px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -468,24 +411,25 @@ body {
 .blog-card__placeholder {
   background: #342927;
   display: block;
-  height: 220px;
+  height: 200px;
   object-fit: cover;
   width: 100%;
 }
 
 .blog-card__content {
-  padding: 18px;
+  padding: 15px;
 }
 
 .blog-card__content h2 {
   color: var(--kursha-text);
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   margin: 0 0 10px;
 }
 
 .blog-card__content p {
   color: var(--kursha-muted);
-  line-height: 1.5;
+  font-size: 0.94rem;
+  line-height: 1.45;
   margin: 0;
 }
 
@@ -842,15 +786,15 @@ body {
 }
 
 .calendar-page {
-  margin: 28px auto 64px;
-  max-width: 850px;
+  margin: 24px auto 56px;
+  max-width: 780px;
   padding: 0 19px 24px;
   width: calc(100% - 32px);
 }
 
 .calendar-page__header h1 {
   color: var(--kursha-accent);
-  font-size: clamp(1.8rem, 4vw, 2.25rem);
+  font-size: clamp(1.6rem, 3.5vw, 2rem);
   margin: 0 0 8px;
 }
 
@@ -864,14 +808,21 @@ body {
 .calendar-month-navigation {
   align-items: center;
   display: flex;
-  gap: 12px;
-  margin: 20px 0 14px;
+  gap: 9px;
+  margin: 16px 0 10px;
 }
 
 .calendar-month-navigation h2 {
   color: var(--kursha-text);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   margin: 0;
+}
+
+.calendar-hindu-month {
+  color: var(--kursha-muted);
+  font-size: 0.9rem;
+  margin: 0 0 12px;
+  text-align: center;
 }
 
 .calendar-month-grid {
@@ -890,8 +841,8 @@ body {
 .calendar-weekday {
   background: var(--kursha-surface);
   color: var(--kursha-muted);
-  min-height: 42px;
-  padding: 8px;
+  min-height: 36px;
+  padding: 6px;
 }
 
 .calendar-day {
@@ -899,8 +850,8 @@ body {
   color: var(--kursha-text);
   cursor: pointer;
   font: inherit;
-  min-height: 72px;
-  padding: 7px;
+  min-height: 60px;
+  padding: 5px;
   text-align: left;
 }
 
@@ -933,9 +884,9 @@ body {
 
 .calendar-day__events {
   display: grid;
-  font-size: 0.72rem;
-  gap: 2px;
-  margin-top: 5px;
+  font-size: 0.65rem;
+  gap: 1px;
+  margin-top: 4px;
   overflow: hidden;
 }
 
@@ -951,8 +902,8 @@ body {
   border-radius: 10px;
   color: var(--kursha-muted);
   line-height: 1.6;
-  margin: 14px 0 22px;
-  padding: 14px;
+  margin: 10px 0 18px;
+  padding: 12px;
 }
 
 .calendar-notification-status {
@@ -1177,13 +1128,14 @@ body {
 
 .festivals-page__header h1 {
   color: var(--kursha-text);
-  font-size: clamp(2rem, 5vw, 2.7rem);
+  font-size: clamp(1.8rem, 4.5vw, 2.4rem);
   margin: 0 0 12px;
 }
 
 .festivals-page__header > p:last-child,
 .festivals-page__note {
   color: var(--kursha-muted);
+  font-size: 0.95rem;
   line-height: 1.6;
 }
 
@@ -1197,13 +1149,13 @@ body {
 
 .festival-section h2 {
   color: var(--kursha-accent);
-  font-size: 1.65rem;
+  font-size: 1.5rem;
   margin: 0 0 18px;
 }
 
 .festival-grid {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -1213,9 +1165,9 @@ body {
   border: 1px solid var(--kursha-border);
   border-radius: 12px;
   display: flex;
-  gap: 14px;
-  min-height: 132px;
-  padding: 18px;
+  gap: 12px;
+  min-height: 116px;
+  padding: 15px;
 }
 
 .festival-card__icon {
@@ -1224,21 +1176,22 @@ body {
   border-radius: 10px;
   color: var(--kursha-accent);
   display: flex;
-  flex: 0 0 38px;
-  font-size: 1.2rem;
-  height: 38px;
+  flex: 0 0 34px;
+  font-size: 1.1rem;
+  height: 34px;
   justify-content: center;
 }
 
 .festival-card h3 {
   color: var(--kursha-text);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   margin: 2px 0 7px;
 }
 
 .festival-card p {
   color: var(--kursha-muted);
-  line-height: 1.5;
+  font-size: 0.92rem;
+  line-height: 1.45;
   margin: 0;
 }
 
@@ -1302,7 +1255,7 @@ body {
 
   .blog-card__image,
   .blog-card__placeholder {
-    height: 200px;
+    height: 180px;
   }
 
   .reels-page {

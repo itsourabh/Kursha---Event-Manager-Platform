@@ -1,92 +1,48 @@
-import { useEffect, useRef, useState } from 'react';
-
-function CategoryFilter({ categories, value, onChange }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [search, setSearch] = useState('');
-  const containerRef = useRef(null);
-  const searchRef = useRef(null);
-  const selectedCategory = categories.find((category) => category._id === value);
-  const normalizedSearch = search.trim().toLocaleLowerCase();
-  const filteredCategories = categories.filter((category) => (
-    category.name.toLocaleLowerCase().includes(normalizedSearch)
-  ));
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-
-    const closeOnOutsideClick = (event) => {
-      if (!containerRef.current?.contains(event.target)) setIsOpen(false);
-    };
-    document.addEventListener('pointerdown', closeOnOutsideClick);
-    searchRef.current?.focus();
-
-    return () => document.removeEventListener('pointerdown', closeOnOutsideClick);
-  }, [isOpen]);
-
-  const selectCategory = (categoryId) => {
-    onChange(categoryId);
-    setSearch('');
-    setIsOpen(false);
-  };
+function CategoryFilter({
+  categories,
+  categoryValue,
+  subcategoryValue,
+  onCategoryChange,
+  onSubcategoryChange,
+}) {
+  const selectedCategory = categories.find((category) => category._id === categoryValue);
+  const subcategories = selectedCategory?.children || [];
 
   return (
-    <div className="content-category-filter" ref={containerRef}>
-      <span className="content-category-filter__label">Filter by category</span>
-      <div className="content-category-filter__control">
-        <button
-          aria-expanded={isOpen}
-          aria-haspopup="listbox"
+    <div className="content-category-filter">
+      <label className="content-category-filter__control">
+        <span className="content-category-filter__label">Category</span>
+        <select
           className="content-category-filter__trigger"
-          onClick={() => setIsOpen((open) => !open)}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') setIsOpen(false);
-          }}
-          type="button"
+          onChange={(event) => onCategoryChange(event.target.value)}
+          value={categoryValue}
         >
-          <span>{selectedCategory?.name || 'All categories'}</span>
-          <span aria-hidden="true">{isOpen ? '⌃' : '⌄'}</span>
-        </button>
-        {isOpen && (
-          <div className="content-category-filter__menu">
-            <input
-              aria-label="Search categories"
-              autoFocus
-              className="content-category-filter__search"
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search categories..."
-              ref={searchRef}
-              type="search"
-              value={search}
-            />
-            <div aria-label="Categories" className="content-category-filter__options" role="listbox">
-              <button
-                aria-selected={!value}
-                className={`content-category-filter__option${!value ? ' is-selected' : ''}`}
-                onClick={() => selectCategory('')}
-                role="option"
-                type="button"
-              >
-                All categories
-              </button>
-              {filteredCategories.map((category) => (
-                <button
-                  aria-selected={value === category._id}
-                  className={`content-category-filter__option${value === category._id ? ' is-selected' : ''}`}
-                  key={category._id}
-                  onClick={() => selectCategory(category._id)}
-                  role="option"
-                  type="button"
-                >
-                  {category.name}
-                </button>
-              ))}
-              {filteredCategories.length === 0 && (
-                <p className="content-category-filter__empty">No categories found.</p>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
+          <option value="">All categories</option>
+          {categories.map((category) => (
+            <option key={category._id} value={category._id}>{category.name}</option>
+          ))}
+        </select>
+      </label>
+      <label className="content-category-filter__control">
+        <span className="content-category-filter__label">Subcategory</span>
+        <select
+          className="content-category-filter__trigger"
+          disabled={!selectedCategory || subcategories.length === 0}
+          onChange={(event) => onSubcategoryChange(event.target.value)}
+          value={subcategoryValue}
+        >
+          <option value="">
+            {!selectedCategory
+              ? 'Choose a category first'
+              : subcategories.length > 0
+                ? 'Category only (no subcategory)'
+                : 'No subcategories'}
+          </option>
+          {subcategories.map((subcategory) => (
+            <option key={subcategory._id} value={subcategory._id}>{subcategory.name}</option>
+          ))}
+        </select>
+      </label>
     </div>
   );
 }

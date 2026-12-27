@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import API_BASE, { resolveAssetUrl } from '../api';
+import ContentCategoryLabels from '../component/ContentCategoryLabels';
 import './Admin.css';
 import '../style/global.css';
 
 const contentTypes = ['blogs', 'articles', 'videos'];
 const contentLabels = { blogs: 'Blog', articles: 'Article', videos: 'Video' };
+const emptyCategoryForm = { name: '', description: '' };
+const emptySubcategoryForm = { ...emptyCategoryForm, parentId: '' };
 
 const emptyForm = {
   title: '',
@@ -14,6 +17,7 @@ const emptyForm = {
   videoUrl: '',
   imageUrl: '',
   category: '',
+  subcategory: '',
   status: 'published',
 };
 const emptyAccountForm = { name: '', email: '', password: '', role: 'user' };
@@ -47,6 +51,9 @@ function Admin() {
   const [accountForm, setAccountForm] = useState(emptyAccountForm);
   const [accountEditForm, setAccountEditForm] = useState({ name: '', email: '', role: 'user' });
   const [editingAccountId, setEditingAccountId] = useState(null);
+  const [categoryMode, setCategoryMode] = useState('category');
+  const [categoryForm, setCategoryForm] = useState(emptyCategoryForm);
+  const [subcategoryForm, setSubcategoryForm] = useState(emptySubcategoryForm);
   const [image, setImage] = useState(null);
   const [editingItem, setEditingItem] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -139,7 +146,61 @@ function Admin() {
     setMessage('');
   };
 
+  const openCategoryManager = (mode, parentId = '') => {
+    changeType('categories');
+    setCategoryMode(mode);
+    if (mode === 'subcategory' && parentId) {
+      setSubcategoryForm((current) => ({ ...current, parentId }));
+    }
+  };
+
+  const submitCategory = async (event) => {
+    event.preventDefault();
+    setError('');
+    setMessage('');
+
+    if (!token.trim()) {
+      setError('Log in as an administrator to manage categories.');
+      return;
+    }
+    if (categoryMode === 'subcategory' && !subcategoryForm.parentId) {
+      setError('Choose a parent category for the subcategory.');
+      return;
+    }
+
+    const formData = categoryMode === 'category' ? categoryForm : subcategoryForm;
+    const isSubcategory = categoryMode === 'subcategory';
+    const path = isSubcategory
+      ? `/api/categories/${subcategoryForm.parentId}/subcategories`
+      : '/api/categories';
+
+    setSaving(true);
+    try {
+      const createdCategory = await apiRequest(path, token.trim(), {
+        method: 'POST',
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          description: formData.description.trim(),
+        }),
+      });
+      setCategories((current) => (
+        [...current, createdCategory].sort((first, second) => first.name.localeCompare(second.name))
+      ));
+      setMessage(`${isSubcategory ? 'Subcategory' : 'Category'} added successfully.`);
+      if (isSubcategory) {
+        setSubcategoryForm((current) => ({ ...emptySubcategoryForm, parentId: current.parentId }));
+      } else {
+        setCategoryForm(emptyCategoryForm);
+      }
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const startEditingItem = (item, type) => {
+    const legacyParent = item.category?.parent;
     setActiveType(type);
     setEditingItem(item);
     setForm({
@@ -148,7 +209,10 @@ function Admin() {
       body: item.body || '',
       videoUrl: item.videoUrl || '',
       imageUrl: item.imageUrl || '',
-      category: item.category?._id || item.category || '',
+      category: legacyParent?._id || legacyParent || item.category?._id || item.category || '',
+      subcategory: item.subcategory?._id
+        || (legacyParent ? item.category?._id || item.category : '')
+        || '',
       status: item.status || 'draft',
     });
     setImage(null);
@@ -202,6 +266,7 @@ function Admin() {
         summary: form.summary.trim(),
         body: form.body.trim(),
         category: form.category || null,
+        subcategory: form.subcategory || null,
         status: form.status,
       };
       if (coverMedia) content.coverMedia = coverMedia;
@@ -335,11 +400,13 @@ function Admin() {
   };
 
   const activeItems = items[activeType] || [];
-  const formTitle = editingItem
-    ? `Update ${contentLabels[activeType].toLowerCase()}`
-    : activeType === 'videos'
-      ? 'Publish video'
-      : `Create ${contentLabels[activeType].toLowerCase()}`;
+  const formTitle = contentTypes.includes(activeType)
+    ? editingItem
+      ? `Update ${contentLabels[activeType].toLowerCase()}`
+      : activeType === 'videos'
+        ? 'Publish video'
+        : `Create ${contentLabels[activeType].toLowerCase()}`
+    : '';
 
   return (
     <main className="admin-page">
@@ -355,7 +422,7 @@ function Admin() {
       )}
 
       <div className="admin-tabs" role="tablist" aria-label="Admin section">
-        {[...contentTypes, 'accounts', 'all-accounts'].map((type) => (
+        {[...contentTypes, 'categories', 'accounts', 'all-accounts'].map((type) => (
           <button
             aria-selected={activeType === type}
             className={`admin-tabs__button${activeType === type ? ' is-active' : ''}`}
@@ -364,7 +431,7 @@ function Admin() {
             role="tab"
             type="button"
           >
-            {type === 'accounts' ? 'Create account' : type === 'all-accounts' ? 'All accounts' : `${contentLabels[type]}s`}
+            {type === 'categories' ? 'Categories' : type === 'accounts' ? 'Create account' : type === 'all-accounts' ? 'All accounts' : `${contentLabels[type]}s`}
           </button>
         ))}
       </div>
@@ -372,7 +439,90 @@ function Admin() {
       {error && <p className="admin-alert admin-alert--error" role="alert">{error}</p>}
       {message && <p className="admin-alert admin-alert--success" role="status">{message}</p>}
 
-      {activeType === 'accounts' ? (
+      {activeType === 'categories' ? (
+        <section className="admin-panel" aria-labelledby="manage-categories-title">
+          <h2 id="manage-categories-title">Manage categories</h2>
+          <div className="admin-category-modes" role="group" aria-label="Category type">
+            <button
+              aria-pressed={categoryMode === 'category'}
+              className={`admin-button${categoryMode === 'category' ? '' : ' admin-button--secondary'}`}
+              onClick={() => setCategoryMode('category')}
+              type="button"
+            >
+              Add category
+            </button>
+            <button
+              aria-pressed={categoryMode === 'subcategory'}
+              className={`admin-button${categoryMode === 'subcategory' ? '' : ' admin-button--secondary'}`}
+              onClick={() => setCategoryMode('subcategory')}
+              type="button"
+            >
+              Add subcategory
+            </button>
+          </div>
+          <form className="admin-form" onSubmit={submitCategory}>
+            {categoryMode === 'subcategory' && (
+              <label>
+                Parent category
+                <select
+                  onChange={(event) => setSubcategoryForm({ ...subcategoryForm, parentId: event.target.value })}
+                  required
+                  value={subcategoryForm.parentId}
+                >
+                  <option value="">Choose a parent category</option>
+                  {categories.filter((category) => !category.parent).map((category) => (
+                    <option key={category._id} value={category._id}>{category.name}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label>
+              {categoryMode === 'subcategory' ? 'Subcategory name' : 'Category name'}
+              <input
+                onChange={(event) => categoryMode === 'category'
+                  ? setCategoryForm({ ...categoryForm, name: event.target.value })
+                  : setSubcategoryForm({ ...subcategoryForm, name: event.target.value })}
+                required
+                value={categoryMode === 'category' ? categoryForm.name : subcategoryForm.name}
+              />
+            </label>
+            <label>
+              Description (optional)
+              <textarea
+                onChange={(event) => categoryMode === 'category'
+                  ? setCategoryForm({ ...categoryForm, description: event.target.value })
+                  : setSubcategoryForm({ ...subcategoryForm, description: event.target.value })}
+                rows="2"
+                value={categoryMode === 'category' ? categoryForm.description : subcategoryForm.description}
+              />
+            </label>
+            <button className="admin-button" disabled={saving || !token.trim()} type="submit">
+              {saving ? 'Saving…' : categoryMode === 'subcategory' ? 'Add subcategory' : 'Add category'}
+            </button>
+          </form>
+          <div className="admin-category-list">
+            <h3>Existing categories</h3>
+            {categories.length === 0 ? (
+              <p>No categories found.</p>
+            ) : (
+              <ul>
+                {categories.filter((category) => !category.parent).map((category) => (
+                  <li key={category._id}>
+                    {category.name}
+                    {categories.filter((child) => child.parent === category._id).length > 0 && (
+                      <ul>
+                        {categories.filter((child) => child.parent === category._id).map((child) => (
+                          <li key={child._id}>{child.name}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      ) : activeType === 'accounts' ? (
         <section className="admin-panel" aria-labelledby="create-account-title">
           <h2 id="create-account-title">Create account</h2>
           <form className="admin-form" onSubmit={createAccount}>
@@ -585,18 +735,66 @@ function Admin() {
           </label>
 
           {['blogs', 'articles'].includes(activeType) && (
-            <label>
-              Category
-              <select
-                onChange={(event) => setForm({ ...form, category: event.target.value })}
-                value={form.category}
-              >
-                <option value="">No category</option>
-                {categories.map((category) => (
-                  <option key={category._id} value={category._id}>{category.name}</option>
-                ))}
-              </select>
-            </label>
+            <div className="admin-category-control">
+              <label>
+                Category
+                <select
+                  onChange={(event) => setForm({
+                    ...form,
+                    category: event.target.value,
+                    subcategory: '',
+                  })}
+                  value={form.category}
+                >
+                  <option value="">No category</option>
+                  {categories.filter((category) => !category.parent).map((category) => (
+                    <option key={category._id} value={category._id}>{category.name}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Subcategory
+                <select
+                  disabled={!form.category || !categories.some((category) => String(category.parent) === String(form.category))}
+                  onChange={(event) => setForm({ ...form, subcategory: event.target.value })}
+                  value={form.subcategory}
+                >
+                  <option value="">No subcategory</option>
+                  {categories
+                    .filter((category) => String(category.parent) === String(form.category))
+                    .map((subcategory) => (
+                      <option key={subcategory._id} value={subcategory._id}>{subcategory.name}</option>
+                    ))}
+                </select>
+              </label>
+              <div className="admin-category-control__actions">
+                <button
+                  aria-label="Add category"
+                  className="admin-category-icon"
+                  onClick={() => openCategoryManager('category')}
+                  title="Add category"
+                  type="button"
+                >
+                  <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" strokeLinecap="round" strokeWidth="2" viewBox="0 0 24 24" width="20">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+                <button
+                  aria-label="Add subcategory"
+                  className="admin-category-icon"
+                  onClick={() => openCategoryManager('subcategory', form.category)}
+                  title="Add subcategory"
+                  type="button"
+                  disabled={!form.category}
+                >
+                  <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="20">
+                    <path d="M5 5v14M5 8h7a4 4 0 0 1 4 4v0a4 4 0 0 0 4 4h1" />
+                    <circle cx="5" cy="5" r="2" />
+                    <circle cx="19" cy="16" r="2" />
+                  </svg>
+                </button>
+              </div>
+            </div>
           )}
 
           {activeType === 'videos' && (
@@ -699,7 +897,7 @@ function Admin() {
               <div className="admin-item__details">
                 <h3>{item.title}</h3>
                 <p>{item.summary || item.body || item.videoUrl}</p>
-                {item.category?.name && <span className="content-category">{item.category.name}</span>}
+                <ContentCategoryLabels category={item.category} subcategory={item.subcategory} />
                 <span className="admin-item__status">{item.status}</span>
               </div>
               {['blogs', 'articles'].includes(activeType) && (

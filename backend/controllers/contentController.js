@@ -1,14 +1,42 @@
 const Content = require("../models/Content");
+const Category = require("../models/Category");
 const VideoComment = require("../models/VideoComment");
 const slugify = require("../utils/slugify");
 
 const types = { blogs: "blog", creatives: "creative", videos: "video", news: "news", articles: "article", pages: "page" };
+const objectIdPattern = /^[a-f\d]{24}$/i;
 const getType = (req, res) => {
   const type = types[req.params.type];
   if (!type) res.status(404).json({ message: "Unknown content type" });
   return type;
 };
-const populate = (query) => query.populate("category", "name slug parent").populate("coverMedia").populate("media");
+const populate = (query) => query
+  .populate({
+    path: "category",
+    select: "name slug parent",
+    populate: { path: "parent", select: "name slug" },
+  })
+  .populate("subcategory", "name slug parent")
+  .populate("coverMedia")
+  .populate("media");
+const validateCategorySelection = async (categoryId, subcategoryId) => {
+  if (subcategoryId && !categoryId) return "Choose a category before selecting a subcategory.";
+  if (!categoryId) return null;
+  if (!objectIdPattern.test(String(categoryId))) return "Invalid category.";
+
+  const category = await Category.findById(categoryId).select("parent");
+  if (!category) return "Category not found.";
+  if (category.parent) return "Choose a top-level category.";
+  if (!subcategoryId) return null;
+  if (!objectIdPattern.test(String(subcategoryId))) return "Invalid subcategory.";
+
+  const subcategory = await Category.findById(subcategoryId).select("parent");
+  if (!subcategory) return "Subcategory not found.";
+  if (String(subcategory.parent) !== String(category._id)) {
+    return "The selected subcategory does not belong to this category.";
+  }
+  return null;
+};
 const toResponseContent = (item, userId) => {
   const content = item.toObject();
   const likes = content.likes || [];
@@ -30,7 +58,22 @@ const listContent = async (req, res) => {
   } else if (!["admin", "superadmin"].includes(req.user?.role)) {
     filter.status = "published";
   }
-  if (req.query.category) filter.category = req.query.category;
+  const categoryId = req.query.category || null;
+  const subcategoryId = req.query.subcategory || null;
+  if (categoryId || subcategoryId) {
+    const categoryError = await validateCategorySelection(categoryId, subcategoryId);
+    if (categoryError) return res.status(400).json({ message: categoryError });
+
+    if (subcategoryId) {
+      filter.$or = [
+        { category: categoryId, subcategory: subcategoryId },
+        { category: subcategoryId, subcategory: null },
+      ];
+    } else {
+      filter.category = categoryId;
+      filter.subcategory = null;
+    }
+  }
   if (req.query.featured === "true") filter.featured = true;
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
   const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
@@ -60,6 +103,8 @@ const createContent = async (req, res) => {
   const type = getType(req, res);
   if (!type) return;
   if (!String(req.body.title || "").trim()) return res.status(400).json({ message: "Title is required" });
+  const categoryError = await validateCategorySelection(req.body.category, req.body.subcategory);
+  if (categoryError) return res.status(400).json({ message: categoryError });
   const data = { ...req.body, type, slug: slugify(req.body.slug || req.body.title), author: req.user._id };
   if (data.status === "published") data.publishedAt = data.publishedAt || new Date();
   const item = await Content.create(data);
@@ -72,7 +117,13 @@ const updateContent = async (req, res) => {
   if (!type) return;
   const item = await Content.findOne({ _id: req.params.id, type });
   if (!item) return res.status(404).json({ message: "Content not found" });
-  const allowed = ["title", "slug", "summary", "body", "category", "coverMedia", "imageUrl", "media", "videoUrl", "tags", "status", "featured", "publishedAt"];
+  const allowed = ["title", "slug", "summary", "body", "category", "subcategory", "coverMedia", "imageUrl", "media", "videoUrl", "tags", "status", "featured", "publishedAt"];
+  if (req.body.category !== undefined || req.body.subcategory !== undefined) {
+    const categoryId = req.body.category !== undefined ? req.body.category : item.category;
+    const subcategoryId = req.body.subcategory !== undefined ? req.body.subcategory : item.subcategory;
+    const categoryError = await validateCategorySelection(categoryId, subcategoryId);
+    if (categoryError) return res.status(400).json({ message: categoryError });
+  }
   for (const key of allowed) if (req.body[key] !== undefined) item[key] = req.body[key];
   if (req.body.slug !== undefined || req.body.title !== undefined) item.slug = slugify(req.body.slug || req.body.title);
   if (item.status === "published" && !item.publishedAt) item.publishedAt = new Date();

@@ -67,6 +67,7 @@ Only admins and superadmins can create, update, or delete events. Calendar GET i
 
 Signed-in users and admins can comment on published calendar events. The frontend shows a Hindi month grid and event comments. It can show a browser notification when a published event starts; users must allow notifications and keep the Calendar page open. Background notifications after the browser is closed require a push-notification service.
 
+
 ### Categories
 
 Create, update, and delete requests require an admin bearer token.
@@ -83,11 +84,11 @@ Create, update, and delete requests require an admin bearer token.
 
 ### Content
 
-Supported types are `blogs`, `creatives`, `videos`, `news`, `articles`, and `pages`. Content accepts `title`, `slug`, `summary`, `body`, `category`, `coverMedia`, `media`, `videoUrl`, `tags`, `status` (`draft`, `published`, `archived`), and `featured`. Publishing records `publishedAt` automatically. Only admins and superadmins can manage content or view drafts. Public and regular-user GET requests show published content.
+Supported types are `blogs`, `creatives`, `videos`, `news`, `articles`, and `pages`. Content accepts `title`, `slug`, `summary`, `body`, `category`, `subcategory`, `coverMedia`, `media`, `videoUrl`, `tags`, `status` (`draft`, `published`, `archived`), and `featured`. Subcategories are stored separately and must belong to the selected top-level category. Publishing records `publishedAt` automatically. Only admins and superadmins can manage content or view drafts. Public and regular-user GET requests show published content.
 
 | Method | URL | Body |
 | --- | --- | --- |
-| GET | `http://localhost:7000/api/content/blogs` | —; optional query: `page`, `limit`, `category`, `featured` |
+| GET | `http://localhost:7000/api/content/blogs` | —; optional query: `page`, `limit`, `category`, `subcategory`, `featured` |
 | GET | `http://localhost:7000/api/content/creatives` | — |
 | GET | `http://localhost:7000/api/content/videos` | — |
 | POST | `http://localhost:7000/api/content/videos/:id/like` | Signed-in user; toggle like |
@@ -95,7 +96,7 @@ Supported types are `blogs`, `creatives`, `videos`, `news`, `articles`, and `pag
 | GET | `http://localhost:7000/api/content/videos/:id/comments` | — |
 | POST | `http://localhost:7000/api/content/videos/:id/comments` | Signed-in user; JSON: `message` (up to 1000 characters) |
 | GET | `http://localhost:7000/api/content/news` | — |
-| GET | `http://localhost:7000/api/content/articles` | — |
+| GET | `http://localhost:7000/api/content/articles` | —; optional query: `category`, `subcategory` |
 | GET | `http://localhost:7000/api/content/pages` | — |
 | GET | `http://localhost:7000/api/content/:type/:idOrSlug` | — |
 | GET | `http://localhost:7000/api/content/admin/:type` | —; bearer token, optional query: `status` |
