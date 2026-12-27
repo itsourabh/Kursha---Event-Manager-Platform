@@ -9,7 +9,7 @@ const translations = {
     calendar: 'Calendar',
     festivals: 'Festivals',
     videos: 'Videos',
-    news: 'News',
+    // news: 'News',
     articles: 'Articles',
     admin: 'Admin',
     login: 'Login',
@@ -73,7 +73,7 @@ function Navbar() {
     { to: '/calendar', label: labels.calendar },
     { to: '/festival', label: labels.festivals },
     { to: '/videos', label: labels.videos },
-    { to: '/news', label: labels.news },
+    // { to: '/news', label: labels.news },
     { to: '/articles', label: labels.articles },
     ...(isAdmin ? [{ to: '/admin', label: labels.admin }] : []),
   ];

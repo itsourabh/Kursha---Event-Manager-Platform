@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Navbar from './component/Navbar';
 import Home from './pages/Home';
 import Blogs, { BlogDetail } from './pages/blogs';
-import News, { NewsDetail } from './pages/news';
+// import News, { NewsDetail } from './pages/news';
 import Articles, { ArticleDetail } from './pages/article';
 import Videos from './pages/video';
 import Login from './pages/login';
@@ -43,8 +43,8 @@ function App() {
         <Route path="/logout" element={<Logout />} />
         <Route path="/calendar" element={<CalendarPage />} />
         <Route path="/videos" element={<Videos />} />
-        <Route path="/news/:idOrSlug" element={<NewsDetail />} />
-        <Route path="/news" element={<News />} />
+        {/* <Route path="/news/:idOrSlug" element={<NewsDetail />} /> */}
+        {/* <Route path="/news" element={<News />} /> */}
         <Route path="/articles/:idOrSlug" element={<ArticleDetail />} />
         <Route path="/articles" element={<Articles />} />
         <Route path="/festival" element={<Festival />} />
