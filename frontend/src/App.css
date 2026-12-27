@@ -1,0 +1,90 @@
+.kursha-nav {
+  align-items: center;
+  background: #7d201f;
+  color: #fff;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 0 24px;
+}
+
+.kursha-nav__brand {
+  color: inherit;
+  flex-shrink: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.kursha-nav__navigation {
+  align-items: center;
+  display: flex;
+  gap: 20px;
+}
+
+.kursha-nav__link {
+  border-bottom: 2px solid transparent;
+  color: inherit;
+  font-size: 1rem;
+  padding: 17px 0 15px;
+  text-decoration: none;
+}
+
+.kursha-nav__link:hover,
+.kursha-nav__link:focus-visible {
+  border-bottom-color: #ffad46;
+  color: #ffcf8d;
+}
+
+.kursha-nav__language {
+  align-items: center;
+  background: transparent;
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 6px;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  flex-shrink: 0;
+  font: inherit;
+  gap: 7px;
+  padding: 7px 10px;
+}
+
+.kursha-nav__language:hover,
+.kursha-nav__language:focus-visible {
+  background: rgb(255 255 255 / 12%);
+}
+
+.kursha-nav__translator-icon {
+  height: 20px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+  width: 20px;
+}
+
+@media (max-width: 760px) {
+  .kursha-nav {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 12px 16px;
+  }
+
+  .kursha-nav__navigation {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    justify-content: center;
+    order: 1;
+  }
+
+  .kursha-nav__link {
+    padding: 8px 0;
+  }
+
+  .kursha-nav__language {
+    margin-left: auto;
+  }
+}

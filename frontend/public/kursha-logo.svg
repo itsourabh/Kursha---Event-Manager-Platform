@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 56" role="img" aria-labelledby="title">
+  <title id="title">KURSHA</title>
+  <g fill="none" stroke="#ffad46" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="28" cy="28" r="24" stroke-width="2"/>
+    <path d="M14 34c5-1 9-5 14-13 5 8 9 12 14 13-4 5-9 7-14 7s-10-2-14-7Z" fill="#ffad46" stroke-width="1.5"/>
+    <path d="M18 29c2-7 5-11 10-15 5 4 8 8 10 15-4-2-7-5-10-9-3 4-6 7-10 9Z" fill="#fff0d7" stroke-width="1.5"/>
+    <path d="M28 14V9m-3 33h6" stroke-width="2"/>
+  </g>
+  <text x="64" y="37" fill="#fff7ed" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" letter-spacing="2">KURSHA</text>
+</svg>

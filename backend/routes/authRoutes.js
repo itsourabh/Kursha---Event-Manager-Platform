@@ -1,0 +1,19 @@
+const express = require('express')
+const router = express.Router();
+const { registerUser, loginUser, verifyEmailOtp, resendEmailOtp, getUsers, createManagedUser, updateManagedUser, deleteManagedUser, logoutUser, getProfile, updateProfile } = require("../controllers/authController");
+const { protect, admin, superadmin } = require("../middleware/authAdminMiddleware");
+
+router.post("/register", registerUser);
+router.post("/login", loginUser);
+router.post('/verify-otp', verifyEmailOtp);
+router.post('/otp/resend', resendEmailOtp);
+router.get("/user", protect, admin, getUsers);
+router.post('/admin/users', protect, admin, createManagedUser);
+router.put('/admin/users/:id', protect, admin, updateManagedUser)
+router.get("/getUsers", protect, admin, getUsers);
+router.get("/superadmin/getUsers", protect, superadmin, getUsers);
+router.post("/logout", logoutUser);
+router.get("/profile", protect, getProfile);
+router.put("/profile", protect, updateProfile);
+
+module.exports = router;

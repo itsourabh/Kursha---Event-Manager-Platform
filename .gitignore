@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+
+node_modules/
+**/node_modules/
+frontend/build/
+backend/uploads/
+coverage/
+*.log
+
+/frontend/.git-standalone-backup/
