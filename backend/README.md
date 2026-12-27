@@ -5,7 +5,7 @@ Express and MongoDB backend for the KURSHA site. It provides authentication, hie
 ## Run it
 
 1. Install dependencies with `npm install` from this directory.
-2. Copy `.env.example` to `.env` and set `MONGO_URI`, a private `JWT_SECRET`, `FRONTEND_URL` to the frontend origin, and the Cloudinary credentials. Comma-separate multiple frontend origins.
+2. Copy `.env.example` to `.env` and set `MONGO_URI`, a private `JWT_SECRET`, `FRONTEND_URL` to the single frontend origin, and the Cloudinary credentials.
 3. Run `npm run dev`.
 
 The server connects to MongoDB before it starts listening. Uploaded files are stored in Cloudinary; existing local uploads continue to use `/uploads/<filename>`.
