@@ -284,7 +284,7 @@ function Admin() {
       });
       setAccounts((current) => current.map((entry) => (
         entry._id === account._id
-          ? { ...entry, name: result.user.name, email: result.user.email, role: result.user.role, verified: result.user.verified }
+          ? { ...entry, name: result.user.name, email: result.user.email, role: result.user.role }
           : entry
       )));
       setEditingAccountId(null);
@@ -448,7 +448,6 @@ function Admin() {
                     <th scope="col">Name</th>
                     <th scope="col">Email</th>
                     <th scope="col">Role</th>
-                    <th scope="col">Verification</th>
                     <th scope="col">Actions</th>
                   </tr>
                 </thead>
@@ -494,7 +493,6 @@ function Admin() {
                             </select>
                           ) : account.role}
                         </td>
-                        <td>{account.verified ? 'Verified' : 'Unverified'}</td>
                         <td>
                           {isEditing ? (
                             <div className="admin-account-table__actions">

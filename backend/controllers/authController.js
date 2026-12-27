@@ -1,29 +1,12 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/Users");
-const sendEmail = require('../utils/sendMail');
 
 const createToken = (user) => jwt.sign(
     { id: user._id, role: user.role },
     process.env.JWT_SECRET,
     { expiresIn: "7d" }
 );
-
-const createEmailOtp = () => crypto.randomInt(100000, 1000000).toString();
-const hashEmailOtp = (otp) => crypto.createHash('sha256').update(otp).digest('hex');
-
-const sendVerificationCode = async (user, otp) => {
-    user.emailOtpHash = hashEmailOtp(otp);
-    user.emailOtpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
-    user.emailOtpAttempts = 0;
-    user.emailOtpSentAt = new Date();
-    await user.save();
-    await sendEmail(
-        user.email,
-        'Your ShopHosh verification code',
-        `Hi ${user.name},\n\nYour ShopHosh verification code is ${otp}. It expires in 10 minutes.`
-    );
-};
 
 const registerUser = async (req, res) => {
     try {
@@ -53,62 +36,9 @@ const registerUser = async (req, res) => {
     }
 };
 
-const verifyEmailOtp = async (req, res) => {
-    const { email, otp } = req.body || {};
-    if (!email || !/^\d{6}$/.test(String(otp || ''))) {
-        return res.status(400).json({ message: 'Email and a 6-digit verification code are required' });
-    }
-    try {
-        const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+emailOtpHash');
-        if (!user) return res.status(404).json({ message: 'Account not found' });
-        if (user.verified) return res.status(400).json({ message: 'Email is already verified. Please log in.' });
-        if (!user.emailOtpHash || !user.emailOtpExpiresAt || user.emailOtpExpiresAt < new Date()) {
-            return res.status(400).json({ message: 'Code expired. Request a new verification code.' });
-        }
-        if (user.emailOtpAttempts >= 5) {
-            return res.status(429).json({ message: 'Too many incorrect attempts. Request a new code.' });
-        }
-        const expected = Buffer.from(user.emailOtpHash, 'hex');
-        const received = Buffer.from(hashEmailOtp(String(otp)), 'hex');
-        if (expected.length !== received.length || !crypto.timingSafeEqual(expected, received)) {
-            user.emailOtpAttempts += 1;
-            await user.save();
-            return res.status(400).json({ message: 'Incorrect verification code' });
-        }
-        user.verified = true;
-        user.emailOtpHash = undefined;
-        user.emailOtpExpiresAt = undefined;
-        user.emailOtpAttempts = 0;
-        await user.save();
-        return res.json({ message: 'Email verified successfully. You can now log in.' });
-    } catch (error) {
-        console.error('Email verification failed:', error.message);
-        return res.status(500).json({ message: 'Unable to verify email' });
-    }
-};
-
-const resendEmailOtp = async (req, res) => {
-    const { email } = req.body || {};
-    if (!email) return res.status(400).json({ message: 'Email is required' });
-    try {
-        const user = await User.findOne({ email: email.trim().toLowerCase() });
-        if (!user) return res.status(404).json({ message: 'Account not found' });
-        if (user.verified) return res.status(400).json({ message: 'Email is already verified. Please log in.' });
-        if (user.emailOtpSentAt && Date.now() - user.emailOtpSentAt.getTime() < 60 * 1000) {
-            return res.status(429).json({ message: 'Wait a minute before requesting another code.' });
-        }
-        await sendVerificationCode(user, createEmailOtp());
-        return res.json({ message: 'A new verification code has been sent.' });
-    } catch (error) {
-        console.error('Resending verification code failed:', error.message);
-        return res.status(500).json({ message: 'Unable to send a new verification code' });
-    }
-};
-
-
 const getUsers = async (req, res) => {
     try{
-        const users = await User.find({}).select("name email role verified");
+        const users = await User.find({}).select("name email role");
         return res.json(users);
     } catch(error) {
         console.error("Fetching users failed:", error);
@@ -135,8 +65,7 @@ const createManagedUser = async (req, res) => {
             name: name.trim(),
             email: normalizedEmail,
             password: passwordHash,
-            role,
-            verified: true
+            role
         });
         return res.status(201).json({
             message: `${role === 'admin' ? 'Admin' : 'User'} account created`,
@@ -144,8 +73,7 @@ const createManagedUser = async (req, res) => {
                 id: created._id,
                 name: created.name,
                 email: created.email,
-                role: created.role,
-                verified: created.verified
+                role: created.role
             }
         });
     } catch (error) {
@@ -191,7 +119,7 @@ const updateManagedUser = async (req, res) => {
         await target.save();
         return res.json({
             message: 'Account updated successfully',
-            user: { id: target._id, name: target.name, email: target.email, role: target.role, verified: target.verified }
+            user: { id: target._id, name: target.name, email: target.email, role: target.role }
         });
     } catch (error) {
         if (error.code === 11000) return res.status(409).json({ message: 'An account with this email already exists' });
@@ -252,7 +180,7 @@ const logoutUser = (_req, res) => {
 
 const getProfile = async (req, res) => {
     try {
-        const user = await User.findById(req.user._id).select('name email role mobileNumber address profilePhoto verified');
+        const user = await User.findById(req.user._id).select('name email role mobileNumber address profilePhoto');
         if (!user) return res.status(404).json({ message: 'User not found' });
         return res.json(user);
     } catch (_error) {
@@ -289,8 +217,7 @@ const updateProfile = async (req, res) => {
                 role: user.role,
                 mobileNumber: user.mobileNumber,
                 address: user.address,
-                profilePhoto: user.profilePhoto,
-                verified: user.verified
+                profilePhoto: user.profilePhoto
             }
         });
     } catch (error) {
@@ -298,5 +225,5 @@ const updateProfile = async (req, res) => {
     }
 };
 
-module.exports = { registerUser, loginUser, verifyEmailOtp, resendEmailOtp, getUsers,
+module.exports = { registerUser, loginUser, getUsers,
     logoutUser, createManagedUser, updateManagedUser, deleteManagedUser, getProfile, updateProfile };

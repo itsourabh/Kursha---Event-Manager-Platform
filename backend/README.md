@@ -26,8 +26,6 @@ Register a regular account, then promote its `role` to `admin` or `superadmin` i
 | POST | `http://localhost:7000/api/users/register` | JSON: `name`, `email`, `password` |
 | POST | `http://localhost:7000/api/users/login` | JSON: `email`, `password`; response includes a token |
 | POST | `http://localhost:7000/api/users/logout` | — |
-| POST | `http://localhost:7000/api/users/verify-otp` | JSON: `email`, six-digit `otp` |
-| POST | `http://localhost:7000/api/users/otp/resend` | JSON: `email` |
 
 For protected routes, send `Authorization: Bearer <token>` with the token returned by login. Admin-only requests require an admin or superadmin token.
 
