@@ -108,7 +108,7 @@ const resendEmailOtp = async (req, res) => {
 
 const getUsers = async (req, res) => {
     try{
-        const users = await User.find({}).select("-password");
+        const users = await User.find({}).select("name email role verified");
         return res.json(users);
     } catch(error) {
         console.error("Fetching users failed:", error);
@@ -161,6 +161,9 @@ const updateManagedUser = async (req, res) => {
         if (!target) return res.status(404).json({ message: 'Account not found' });
         const { name, email, role, password } = req.body || {};
 
+        if (target.role === 'superadmin' && req.user.role !== 'superadmin') {
+            return res.status(403).json({ message: 'Only a superadmin can manage this account' });
+        }
         if (target._id.equals(req.user._id) && role && role !== 'admin') {
             return res.status(400).json({ message: 'You cannot remove your own admin access' });
         }
@@ -202,6 +205,9 @@ const deleteManagedUser = async (req, res) => {
     try {
         const target = await User.findById(req.params.id);
         if (!target) return res.status(404).json({ message: 'Account not found' });
+        if (target.role === 'superadmin' && req.user.role !== 'superadmin') {
+            return res.status(403).json({ message: 'Only a superadmin can manage this account' });
+        }
         if (target._id.equals(req.user._id)) {
             return res.status(400).json({ message: 'You cannot delete your own admin account' });
         }

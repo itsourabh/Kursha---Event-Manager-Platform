@@ -13,15 +13,24 @@ dotenv.config();
 const app = express();
 
 app.use(express.json());
-app.use(cors(
-  {
-        origin: ["http://localhost:3000", 'http://127.0.0.1:3000', 'https://shopnest.vercel.app](https://shopnest.vercel.app)'],
-        methods: ["GET", "POST", "PUT", "DELETE"],
-        allowedHeaders: ["Content-Type", "Authorization"],
-        credentials: true,
+const allowedOrigins = new Set([
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  ...(process.env.FRONTEND_URL || '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/$/, ''))
+    .filter(Boolean),
+]);
 
-    }
-));
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    return callback(new Error('Origin is not allowed by CORS'));
+  },
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+}));
 app.use("/uploads", express.static(require("path").join(__dirname, "uploads")));
 
 app.get("/", (req, res) => {

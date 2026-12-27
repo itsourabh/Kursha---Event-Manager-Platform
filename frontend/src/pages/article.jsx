@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import CategoryFilter from '../component/CategoryFilter';
+import API_BASE from '../api';
 import '../style/global.css';
-
-const API_BASE = (process.env.REACT_APP_API_URL || 'http://localhost:7000').replace(/\/$/, '');
 
 function ArticleCover({ media, imageUrl, title }) {
   const src = imageUrl || (media?.url

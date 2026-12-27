@@ -162,6 +162,82 @@
   color: #d3f2dc;
 }
 
+.admin-account-list__header {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.admin-account-list__header h2 {
+  margin: 0;
+}
+
+.admin-account-table__wrapper {
+  overflow-x: auto;
+}
+
+.admin-account-table {
+  border-collapse: collapse;
+  min-width: 560px;
+  width: 100%;
+}
+
+.admin-account-table th,
+.admin-account-table td {
+  border-bottom: 1px solid var(--kursha-border);
+  padding: 12px 10px;
+  text-align: left;
+}
+
+.admin-account-table th {
+  color: var(--kursha-muted);
+  font-weight: 600;
+}
+
+.admin-account-table__role {
+  text-transform: capitalize;
+}
+
+.admin-account-table__actions {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.admin-account-action {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--kursha-border);
+  border-radius: 6px;
+  color: var(--kursha-accent);
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  padding: 7px;
+}
+
+.admin-account-action--danger {
+  color: #ff8b80;
+}
+
+.admin-account-action:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.admin-account-table__input {
+  background: #1e1817;
+  border: 1px solid var(--kursha-border);
+  border-radius: 6px;
+  color: var(--kursha-text);
+  font: inherit;
+  min-width: 120px;
+  padding: 8px;
+  width: 100%;
+}
+
 .admin-content-list {
   margin-top: 28px;
 }

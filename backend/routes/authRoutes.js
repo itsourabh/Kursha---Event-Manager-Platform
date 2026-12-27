@@ -9,7 +9,8 @@ router.post('/verify-otp', verifyEmailOtp);
 router.post('/otp/resend', resendEmailOtp);
 router.get("/user", protect, admin, getUsers);
 router.post('/admin/users', protect, admin, createManagedUser);
-router.put('/admin/users/:id', protect, admin, updateManagedUser)
+router.put('/admin/users/:id', protect, admin, updateManagedUser);
+router.delete('/admin/users/:id', protect, admin, deleteManagedUser);
 router.get("/getUsers", protect, admin, getUsers);
 router.get("/superadmin/getUsers", protect, superadmin, getUsers);
 router.post("/logout", logoutUser);

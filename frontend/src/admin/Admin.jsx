@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import API_BASE from '../api';
 import './Admin.css';
 import '../style/global.css';
 
-const API_BASE = (process.env.REACT_APP_API_URL || 'http://localhost:7000').replace(/\/$/, '');
 const contentTypes = ['blogs', 'news', 'articles', 'videos'];
 
 const emptyForm = {
@@ -41,19 +41,26 @@ function Admin() {
   const [activeType, setActiveType] = useState('blogs');
   const [items, setItems] = useState({ blogs: [], news: [], articles: [], videos: [] });
   const [categories, setCategories] = useState([]);
+  const [accounts, setAccounts] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [accountForm, setAccountForm] = useState(emptyAccountForm);
+  const [accountEditForm, setAccountEditForm] = useState({ name: '', email: '', role: 'user' });
+  const [editingAccountId, setEditingAccountId] = useState(null);
   const [image, setImage] = useState(null);
   const [editingItem, setEditingItem] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [accountsLoading, setAccountsLoading] = useState(false);
+  const [accountActionLoading, setAccountActionLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [accountsReloadKey, setAccountsReloadKey] = useState(0);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
   useEffect(() => {
     if (!token.trim()) {
       setItems({ blogs: [], news: [], articles: [], videos: [] });
+      setAccounts([]);
       return undefined;
     }
 
@@ -86,6 +93,37 @@ function Admin() {
       cancelled = true;
     };
   }, [token, reloadKey]);
+
+  useEffect(() => {
+    if (!token.trim()) {
+      setAccounts([]);
+      setAccountsLoading(false);
+      return undefined;
+    }
+    if (activeType !== 'all-accounts') return undefined;
+
+    let cancelled = false;
+    setAccountsLoading(true);
+    setError('');
+
+    apiRequest('/api/users/getUsers', token.trim())
+      .then((response) => {
+        if (!Array.isArray(response)) {
+          throw new Error('Unexpected account list response.');
+        }
+        if (!cancelled) setAccounts(response);
+      })
+      .catch((requestError) => {
+        if (!cancelled) setError(requestError.message);
+      })
+      .finally(() => {
+        if (!cancelled) setAccountsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeType, token, accountsReloadKey]);
 
   const resetForm = () => {
     setForm(emptyForm);
@@ -214,6 +252,70 @@ function Admin() {
     }
   };
 
+  const startEditingAccount = (account) => {
+    setEditingAccountId(account._id);
+    setAccountEditForm({
+      name: account.name || '',
+      email: account.email || '',
+      role: account.role || 'user',
+    });
+    setError('');
+    setMessage('');
+  };
+
+  const saveAccount = async (account) => {
+    const updates = {
+      name: accountEditForm.name.trim(),
+      email: accountEditForm.email.trim(),
+    };
+    if (!updates.name || !updates.email) {
+      setError('Name and email are required.');
+      return;
+    }
+    if (account.role !== 'superadmin') updates.role = accountEditForm.role;
+
+    setError('');
+    setMessage('');
+    setAccountActionLoading(true);
+    try {
+      const result = await apiRequest(`/api/users/admin/users/${account._id}`, token.trim(), {
+        method: 'PUT',
+        body: JSON.stringify(updates),
+      });
+      setAccounts((current) => current.map((entry) => (
+        entry._id === account._id
+          ? { ...entry, name: result.user.name, email: result.user.email, role: result.user.role, verified: result.user.verified }
+          : entry
+      )));
+      setEditingAccountId(null);
+      setMessage(result.message || 'Account updated successfully.');
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setAccountActionLoading(false);
+    }
+  };
+
+  const deleteAccount = async (account) => {
+    if (!window.confirm(`Delete the account for ${account.name} (${account.email})?`)) return;
+
+    setError('');
+    setMessage('');
+    setAccountActionLoading(true);
+    try {
+      const result = await apiRequest(`/api/users/admin/users/${account._id}`, token.trim(), {
+        method: 'DELETE',
+      });
+      setAccounts((current) => current.filter((entry) => entry._id !== account._id));
+      if (editingAccountId === account._id) setEditingAccountId(null);
+      setMessage(result.message || 'Account deleted successfully.');
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setAccountActionLoading(false);
+    }
+  };
+
   const deleteItem = async (type, item) => {
     if (!window.confirm(`Delete "${item.title}"?`)) return;
 
@@ -231,7 +333,7 @@ function Admin() {
     }
   };
 
-  const activeItems = items[activeType];
+  const activeItems = items[activeType] || [];
   const formTitle = editingItem
     ? `Update ${activeType === 'blogs' ? 'blog' : activeType === 'news' ? 'news post' : activeType === 'articles' ? 'article' : 'video'}`
     : activeType === 'blogs'
@@ -256,7 +358,7 @@ function Admin() {
       )}
 
       <div className="admin-tabs" role="tablist" aria-label="Admin section">
-        {[...contentTypes, 'accounts'].map((type) => (
+        {[...contentTypes, 'accounts', 'all-accounts'].map((type) => (
           <button
             aria-selected={activeType === type}
             className={`admin-tabs__button${activeType === type ? ' is-active' : ''}`}
@@ -265,7 +367,7 @@ function Admin() {
             role="tab"
             type="button"
           >
-            {type === 'blogs' ? 'Blogs' : type === 'news' ? 'News' : type === 'articles' ? 'Articles' : type === 'videos' ? 'Videos' : 'Create account'}
+            {type === 'blogs' ? 'Blogs' : type === 'news' ? 'News' : type === 'articles' ? 'Articles' : type === 'videos' ? 'Videos' : type === 'accounts' ? 'Create account' : 'All accounts'}
           </button>
         ))}
       </div>
@@ -321,6 +423,140 @@ function Admin() {
               {saving ? 'Creating…' : 'Create account'}
             </button>
           </form>
+        </section>
+      ) : activeType === 'all-accounts' ? (
+        <section className="admin-panel" aria-labelledby="all-accounts-title">
+          <div className="admin-account-list__header">
+            <h2 id="all-accounts-title">All accounts</h2>
+            <button
+              className="admin-button admin-button--secondary"
+              disabled={accountsLoading || !token.trim()}
+              onClick={() => setAccountsReloadKey((current) => current + 1)}
+              type="button"
+            >
+              {accountsLoading ? 'Loading…' : 'Refresh'}
+            </button>
+          </div>
+          {!token.trim() && <p>Log in as an administrator to load accounts.</p>}
+          {accountsLoading && <p>Loading accounts…</p>}
+          {!accountsLoading && token.trim() && accounts.length === 0 && <p>No accounts found.</p>}
+          {!accountsLoading && accounts.length > 0 && (
+            <div className="admin-account-table__wrapper">
+              <table className="admin-account-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Verification</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {accounts.map((account) => {
+                    const isEditing = editingAccountId === account._id;
+                    const canManage = account.role !== 'superadmin'
+                      || localStorage.getItem('kurshaRole') === 'superadmin';
+
+                    return (
+                      <tr key={account._id}>
+                        <td>
+                          {isEditing ? (
+                            <input
+                              aria-label={`Name for ${account.email}`}
+                              className="admin-account-table__input"
+                              onChange={(event) => setAccountEditForm({ ...accountEditForm, name: event.target.value })}
+                              value={accountEditForm.name}
+                            />
+                          ) : account.name}
+                        </td>
+                        <td>
+                          {isEditing ? (
+                            <input
+                              aria-label={`Email for ${account.name}`}
+                              className="admin-account-table__input"
+                              onChange={(event) => setAccountEditForm({ ...accountEditForm, email: event.target.value })}
+                              type="email"
+                              value={accountEditForm.email}
+                            />
+                          ) : account.email}
+                        </td>
+                        <td className="admin-account-table__role">
+                          {isEditing && account.role !== 'superadmin' ? (
+                            <select
+                              aria-label={`Role for ${account.name}`}
+                              className="admin-account-table__input"
+                              onChange={(event) => setAccountEditForm({ ...accountEditForm, role: event.target.value })}
+                              value={accountEditForm.role}
+                            >
+                              <option value="user">User</option>
+                              <option value="admin">Admin</option>
+                            </select>
+                          ) : account.role}
+                        </td>
+                        <td>{account.verified ? 'Verified' : 'Unverified'}</td>
+                        <td>
+                          {isEditing ? (
+                            <div className="admin-account-table__actions">
+                              <button
+                                className="admin-button admin-button--secondary"
+                                disabled={accountActionLoading}
+                                onClick={() => saveAccount(account)}
+                                type="button"
+                              >
+                                Save
+                              </button>
+                              <button
+                                className="admin-button admin-button--secondary"
+                                disabled={accountActionLoading}
+                                onClick={() => setEditingAccountId(null)}
+                                type="button"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : canManage ? (
+                            <div className="admin-account-table__actions">
+                              <button
+                                aria-label={`Edit ${account.name}`}
+                                className="admin-account-action"
+                                disabled={accountActionLoading}
+                                onClick={() => startEditingAccount(account)}
+                                title="Edit account"
+                                type="button"
+                              >
+                                <svg aria-hidden="true" fill="none" height="18" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="18">
+                                  <path d="M12 20h9" />
+                                  <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+                                </svg>
+                              </button>
+                              <button
+                                aria-label={`Delete ${account.name}`}
+                                className="admin-account-action admin-account-action--danger"
+                                disabled={accountActionLoading}
+                                onClick={() => deleteAccount(account)}
+                                title="Delete account"
+                                type="button"
+                              >
+                                <svg aria-hidden="true" fill="none" height="18" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="18">
+                                  <path d="M3 6h18" />
+                                  <path d="M8 6V4h8v2" />
+                                  <path d="m19 6-1 14H6L5 6" />
+                                  <path d="M10 11v6M14 11v6" />
+                                </svg>
+                              </button>
+                            </div>
+                          ) : (
+                            <span>Protected</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       ) : (
       <section className="admin-panel" aria-labelledby="content-form-title">
@@ -450,7 +686,7 @@ function Admin() {
       </section>
       )}
 
-      {activeType !== 'accounts' && <section className="admin-content-list" aria-labelledby="content-list-title">
+      {contentTypes.includes(activeType) && <section className="admin-content-list" aria-labelledby="content-list-title">
         <h2 id="content-list-title">
           {activeType === 'blogs' ? 'Existing blogs' : activeType === 'news' ? 'Existing news' : activeType === 'articles' ? 'Existing articles' : 'Posted videos'}
         </h2>
