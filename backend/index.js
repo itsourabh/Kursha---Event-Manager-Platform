@@ -7,6 +7,7 @@ const categoryRoutes = require("./routes/categoryRoutes");
 const mediaRoutes = require("./routes/mediaRoutes");
 const contentRoutes = require("./routes/contentRoutes");
 const calendarRoutes = require("./routes/calendarRoutes");
+const pageRoutes = require("./routes/pageRoutes");
 
 dotenv.config();
 
@@ -27,6 +28,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/media", mediaRoutes);
 app.use("/api/content", contentRoutes);
+app.use("/api/pages", pageRoutes);
 app.use("/api/calendar", calendarRoutes);
 
 app.use((req, res) => res.status(404).json({ message: "Route not found" }));

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import API_BASE from '../api';
 import '../style/Navbar.css';
 
 const translations = {
@@ -15,6 +16,8 @@ const translations = {
     login: 'Login',
     createAccount: 'Create account',
     logout: 'Logout',
+    openMenu: 'Open navigation menu',
+    closeMenu: 'Close navigation menu',
     switchLanguage: 'हिन्दी',
     switchLabel: 'Switch to Hindi',
   },
@@ -30,6 +33,8 @@ const translations = {
     login: 'लॉग इन',
     createAccount: 'खाता बनाएँ',
     logout: 'लॉग आउट',
+    openMenu: 'मेन्यू खोलें',
+    closeMenu: 'मेन्यू बंद करें',
     switchLanguage: 'English',
     switchLabel: 'Switch to English',
   },
@@ -43,6 +48,9 @@ function Navbar() {
   const [isAdmin, setIsAdmin] = useState(
     () => ['admin', 'superadmin'].includes(localStorage.getItem('kurshaRole'))
   );
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [customPages, setCustomPages] = useState([]);
+  const [pagesError, setPagesError] = useState('');
   const navigate = useNavigate();
   const labels = translations[language];
 
@@ -60,9 +68,38 @@ function Navbar() {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    const loadPages = () => {
+      fetch(`${API_BASE}/api/pages/menu/main`)
+        .then(async (response) => {
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.message || 'Unable to load custom navigation pages.');
+          return payload;
+        })
+        .then((pages) => {
+          if (!cancelled) {
+            setCustomPages(Array.isArray(pages) ? pages : []);
+            setPagesError('');
+          }
+        })
+        .catch((requestError) => {
+          if (!cancelled) setPagesError(requestError.message);
+        });
+    };
+    loadPages();
+    window.addEventListener('kursha-pages-update', loadPages);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('kursha-pages-update', loadPages);
+    };
+  }, []);
+
   const logout = () => {
     localStorage.removeItem('kurshaToken');
     localStorage.removeItem('kurshaRole');
+    setIsMenuOpen(false);
     window.dispatchEvent(new Event('kursha-auth-change'));
     navigate('/');
   };
@@ -75,26 +112,43 @@ function Navbar() {
     { to: '/videos', label: labels.videos },
     // { to: '/news', label: labels.news },
     { to: '/articles', label: labels.articles },
+    ...customPages.map((page) => ({
+      to: `/pages/${encodeURIComponent(page.slug)}`,
+      label: page.label,
+    })),
     ...(isAdmin ? [{ to: '/admin', label: labels.admin }] : []),
   ];
 
   return (
-    <header className="kursha-nav">
-      <Link className="kursha-nav__brand" to="/" aria-label="Kursha home">
+    <header className={`kursha-nav${isMenuOpen ? ' kursha-nav--menu-open' : ''}`}>
+      <Link className="kursha-nav__brand" to="/" aria-label="Kursha home" onClick={() => setIsMenuOpen(false)}>
         <img src="/kursha-logo.svg" alt="KURSHA" />
       </Link>
 
-      <nav className="kursha-nav__navigation" aria-label="Main navigation">
+      <button
+        aria-controls="kursha-mobile-navigation"
+        aria-expanded={isMenuOpen}
+        aria-label={isMenuOpen ? labels.closeMenu : labels.openMenu}
+        className="kursha-nav__menu-toggle"
+        onClick={() => setIsMenuOpen((open) => !open)}
+        type="button"
+      >
+        <span aria-hidden="true">{isMenuOpen ? '×' : '☰'}</span>
+      </button>
+
+      <nav className="kursha-nav__navigation" id="kursha-mobile-navigation" aria-label="Main navigation">
         {links.map((link) => (
           <NavLink
             className={({ isActive }) => `kursha-nav__link${isActive ? ' is-active' : ''}`}
             end={link.to === '/'}
             key={link.to}
+            onClick={() => setIsMenuOpen(false)}
             to={link.to}
           >
             {link.label}
           </NavLink>
         ))}
+        {pagesError && <p className="kursha-nav__menu-error" role="alert">{pagesError}</p>}
       </nav>
 
       <div className="kursha-nav__auth">
@@ -102,12 +156,14 @@ function Navbar() {
           <>
             <NavLink
               className={({ isActive }) => `kursha-nav__link${isActive ? ' is-active' : ''}`}
+              onClick={() => setIsMenuOpen(false)}
               to="/login"
             >
               {labels.login}
             </NavLink>
             <NavLink
               className={({ isActive }) => `kursha-nav__link${isActive ? ' is-active' : ''}`}
+              onClick={() => setIsMenuOpen(false)}
               to="/create-account"
             >
               {labels.createAccount}

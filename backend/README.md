@@ -116,6 +116,23 @@ Example `POST http://localhost:7000/api/content/blogs` body:
 }
 ```
 
+### Custom pages
+
+Custom pages are managed separately from the editorial `pages` content type. Admins and superadmins can create pages with ordered text, image/banner, video, link, and call-to-action sections; choose a layout; set SEO fields; and add published pages to the main or footer navigation. Draft and unpublished pages are private. Scheduled pages become public once `publishAt` is reached; no background scheduler is required because public page and menu requests check the publication time.
+
+| Method | URL | Body |
+| --- | --- | --- |
+| GET | `http://localhost:7000/api/pages/public/:slug` | —; published page only |
+| GET | `http://localhost:7000/api/pages/menu/main` | —; public pages enabled for main navigation |
+| GET | `http://localhost:7000/api/pages/menu/footer` | —; public pages enabled for footer navigation |
+| GET | `http://localhost:7000/api/pages/admin` | —; admin bearer token |
+| GET | `http://localhost:7000/api/pages/admin/:id` | —; admin bearer token |
+| POST | `http://localhost:7000/api/pages` | JSON page fields; admin bearer token |
+| PUT | `http://localhost:7000/api/pages/:id` | JSON page fields to update; admin bearer token |
+| DELETE | `http://localhost:7000/api/pages/:id` | —; admin bearer token |
+
+Page fields include `title`, unique lowercase-hyphenated `slug`, optional `navLabel`, `layout` (`standard`, `wide`, `landing`), `status` (`draft`, `published`, `unpublished`, `scheduled`), optional ISO `publishAt`, `seoTitle`, `seoDescription`, `showInMainNav`, `showInFooter`, and an ordered `sections` array. Section `type` may be `heading`, `paragraph`, `image`, `banner`, `video`, `link`, or `button`; optional `placement` selects `main` or `sidebar` (defaults to `main`). Text and media URLs are stored on each section. Upload image/video files through the Media API first, then use the returned URL in the section.
+
 ### Media
 
 All media routes require an admin or superadmin bearer token.

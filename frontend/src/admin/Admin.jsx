@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import API_BASE, { resolveAssetUrl } from '../api';
 import ContentCategoryLabels from '../component/ContentCategoryLabels';
+import SearchableSelect from '../component/SearchableSelect';
+import AdminPages from './AdminPages';
 import './Admin.css';
 import '../style/global.css';
 
@@ -412,7 +414,7 @@ function Admin() {
     <main className="admin-page">
       <header className="admin-page__header">
         <h1>Content admin</h1>
-        <p>Create and manage blogs, articles, and video posts.</p>
+        <p>Create and manage blogs, articles, videos, and custom pages.</p>
       </header>
 
       {!token.trim() && (
@@ -422,7 +424,7 @@ function Admin() {
       )}
 
       <div className="admin-tabs" role="tablist" aria-label="Admin section">
-        {[...contentTypes, 'categories', 'accounts', 'all-accounts'].map((type) => (
+        {[...contentTypes, 'pages', 'categories', 'accounts', 'all-accounts'].map((type) => (
           <button
             aria-selected={activeType === type}
             className={`admin-tabs__button${activeType === type ? ' is-active' : ''}`}
@@ -431,7 +433,7 @@ function Admin() {
             role="tab"
             type="button"
           >
-            {type === 'categories' ? 'Categories' : type === 'accounts' ? 'Create account' : type === 'all-accounts' ? 'All accounts' : `${contentLabels[type]}s`}
+            {type === 'pages' ? 'Pages' : type === 'categories' ? 'Categories' : type === 'accounts' ? 'Create account' : type === 'all-accounts' ? 'All accounts' : `${contentLabels[type]}s`}
           </button>
         ))}
       </div>
@@ -462,19 +464,18 @@ function Admin() {
           </div>
           <form className="admin-form" onSubmit={submitCategory}>
             {categoryMode === 'subcategory' && (
-              <label>
-                Parent category
-                <select
-                  onChange={(event) => setSubcategoryForm({ ...subcategoryForm, parentId: event.target.value })}
-                  required
-                  value={subcategoryForm.parentId}
-                >
-                  <option value="">Choose a parent category</option>
-                  {categories.filter((category) => !category.parent).map((category) => (
-                    <option key={category._id} value={category._id}>{category.name}</option>
-                  ))}
-                </select>
-              </label>
+              <SearchableSelect
+                label="Parent category"
+                onChange={(parentId) => setSubcategoryForm({ ...subcategoryForm, parentId })}
+                options={[
+                  { value: '', label: 'Choose a parent category' },
+                  ...categories
+                    .filter((category) => !category.parent)
+                    .map((category) => ({ value: category._id, label: category.name })),
+                ]}
+                placeholder="Choose a parent category"
+                value={subcategoryForm.parentId}
+              />
             )}
             <label>
               {categoryMode === 'subcategory' ? 'Subcategory name' : 'Category name'}
@@ -522,6 +523,8 @@ function Admin() {
             )}
           </div>
         </section>
+      ) : activeType === 'pages' ? (
+        <AdminPages token={token.trim()} />
       ) : activeType === 'accounts' ? (
         <section className="admin-panel" aria-labelledby="create-account-title">
           <h2 id="create-account-title">Create account</h2>
@@ -736,37 +739,35 @@ function Admin() {
 
           {['blogs', 'articles'].includes(activeType) && (
             <div className="admin-category-control">
-              <label>
-                Category
-                <select
-                  onChange={(event) => setForm({
-                    ...form,
-                    category: event.target.value,
-                    subcategory: '',
-                  })}
-                  value={form.category}
-                >
-                  <option value="">No category</option>
-                  {categories.filter((category) => !category.parent).map((category) => (
-                    <option key={category._id} value={category._id}>{category.name}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Subcategory
-                <select
-                  disabled={!form.category || !categories.some((category) => String(category.parent) === String(form.category))}
-                  onChange={(event) => setForm({ ...form, subcategory: event.target.value })}
-                  value={form.subcategory}
-                >
-                  <option value="">No subcategory</option>
-                  {categories
+              <SearchableSelect
+                label="Category"
+                onChange={(category) => setForm({
+                  ...form,
+                  category,
+                  subcategory: '',
+                })}
+                options={[
+                  { value: '', label: 'No category' },
+                  ...categories
+                    .filter((category) => !category.parent)
+                    .map((category) => ({ value: category._id, label: category.name })),
+                ]}
+                placeholder="No category"
+                value={form.category}
+              />
+              <SearchableSelect
+                label="Subcategory"
+                disabled={!form.category || !categories.some((category) => String(category.parent) === String(form.category))}
+                onChange={(subcategory) => setForm({ ...form, subcategory })}
+                options={[
+                  { value: '', label: 'No subcategory' },
+                  ...categories
                     .filter((category) => String(category.parent) === String(form.category))
-                    .map((subcategory) => (
-                      <option key={subcategory._id} value={subcategory._id}>{subcategory.name}</option>
-                    ))}
-                </select>
-              </label>
+                    .map((subcategory) => ({ value: subcategory._id, label: subcategory.name })),
+                ]}
+                placeholder="No subcategory"
+                value={form.subcategory}
+              />
               <div className="admin-category-control__actions">
                 <button
                   aria-label="Add category"

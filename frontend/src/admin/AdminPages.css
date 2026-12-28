@@ -1,0 +1,218 @@
+.page-manager__heading,
+.page-manager__sections-heading,
+.page-manager__preview-heading {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.page-manager__heading h2,
+.page-manager__sections-heading h3,
+.page-manager__seo h3,
+.page-manager__preview-heading h3 {
+  margin: 0;
+}
+
+.page-manager__settings-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.page-manager__slug-field {
+  align-items: center;
+  display: flex;
+  min-width: 0;
+}
+
+.page-manager__slug-field > span {
+  background: #1e1817;
+  border: 1px solid var(--kursha-border);
+  border-radius: 7px 0 0 7px;
+  color: var(--kursha-muted);
+  padding: 10px 12px;
+}
+
+.admin-form .page-manager__slug-field input {
+  border-radius: 0 7px 7px 0;
+  min-width: 0;
+}
+
+.page-manager__menu-options {
+  border: 1px solid var(--kursha-border);
+  border-radius: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 0;
+  padding: 12px;
+}
+
+.page-manager__menu-options legend {
+  color: var(--kursha-muted);
+  font-weight: 600;
+  padding: 0 6px;
+}
+
+.admin-form .page-manager__menu-options label {
+  align-items: center;
+  display: flex;
+  font-weight: 400;
+  gap: 8px;
+}
+
+.admin-form .page-manager__menu-options input {
+  accent-color: var(--kursha-accent);
+  min-height: auto;
+  padding: 0;
+  width: auto;
+}
+
+.page-manager__sections,
+.page-manager__seo {
+  border-top: 1px solid var(--kursha-border);
+  display: grid;
+  gap: 16px;
+  padding-top: 18px;
+}
+
+.page-manager__add-section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.page-manager__add-section select {
+  background: #1e1817;
+  border: 1px solid var(--kursha-border);
+  border-radius: 7px;
+  color: var(--kursha-text);
+  font: inherit;
+  min-height: 42px;
+  padding: 8px 10px;
+}
+
+.page-manager__section-list {
+  display: grid;
+  gap: 12px;
+}
+
+.page-manager__section {
+  background: #211b1a;
+  border: 1px solid var(--kursha-border);
+  border-radius: 9px;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px;
+}
+
+.page-manager__section-title {
+  align-items: center;
+  border-bottom: 1px solid var(--kursha-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  padding-bottom: 10px;
+}
+
+.page-manager__section-title strong {
+  color: var(--kursha-accent);
+}
+
+.page-manager__drag-handle {
+  color: var(--kursha-muted);
+  cursor: grab;
+  font-size: 1.3rem;
+  margin-right: auto;
+}
+
+.page-manager__section-order {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+}
+
+.page-manager__section-order button {
+  background: transparent;
+  border: 1px solid var(--kursha-border);
+  border-radius: 5px;
+  color: var(--kursha-text);
+  cursor: pointer;
+  font: inherit;
+  min-height: 32px;
+  padding: 4px 8px;
+}
+
+.page-manager__section-order button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.page-manager__section-order .page-manager__remove-section {
+  color: #ff8b80;
+}
+
+.page-manager__image-preview {
+  border: 1px solid var(--kursha-border);
+  border-radius: 7px;
+  max-height: 240px;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left;
+}
+
+.page-manager__preview {
+  border-top: 1px solid var(--kursha-border);
+  margin-top: 22px;
+  padding-top: 18px;
+}
+
+.page-manager__preview-heading {
+  color: var(--kursha-muted);
+  margin-bottom: 12px;
+}
+
+.page-manager__preview-heading span {
+  overflow-wrap: anywhere;
+}
+
+.page-manager__list {
+  margin-top: 24px;
+}
+
+.admin-item__status--draft,
+.admin-item__status--unpublished {
+  color: var(--kursha-muted);
+}
+
+.admin-item__status--scheduled {
+  color: #ffcf8d;
+}
+
+.page-manager__list .admin-item__details code {
+  overflow-wrap: anywhere;
+}
+
+.page-manager__list .admin-item__actions > a {
+  align-items: center;
+  display: inline-flex;
+  text-decoration: none;
+}
+
+@media (max-width: 620px) {
+  .page-manager__settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-manager__section {
+    padding: 10px;
+  }
+
+  .page-manager__section-order {
+    flex-wrap: wrap;
+  }
+}

@@ -1,3 +1,5 @@
+import SearchableSelect from './SearchableSelect';
+
 function CategoryFilter({
   categories,
   categoryValue,
@@ -10,39 +12,44 @@ function CategoryFilter({
 
   return (
     <div className="content-category-filter">
-      <label className="content-category-filter__control">
-        <span className="content-category-filter__label">Category</span>
-        <select
-          className="content-category-filter__trigger"
-          onChange={(event) => onCategoryChange(event.target.value)}
+      <div className="content-category-filter__control">
+        <SearchableSelect
+          label="Category"
+          onChange={onCategoryChange}
+          options={[
+            { value: '', label: 'All categories' },
+            ...categories.map((category) => ({ value: category._id, label: category.name })),
+          ]}
+          placeholder="All categories"
           value={categoryValue}
-        >
-          <option value="">All categories</option>
-          {categories.map((category) => (
-            <option key={category._id} value={category._id}>{category.name}</option>
-          ))}
-        </select>
-      </label>
-      <label className="content-category-filter__control">
-        <span className="content-category-filter__label">Subcategory</span>
-        <select
-          className="content-category-filter__trigger"
-          disabled={!selectedCategory || subcategories.length === 0}
-          onChange={(event) => onSubcategoryChange(event.target.value)}
-          value={subcategoryValue}
-        >
-          <option value="">
-            {!selectedCategory
+        />
+      </div>
+      <div className="content-category-filter__control">
+        <SearchableSelect
+          label="Subcategory"
+          onChange={onSubcategoryChange}
+          options={[
+            {
+              value: '',
+              label: !selectedCategory
+                ? 'Choose a category first'
+                : subcategories.length > 0
+                  ? 'Category only (no subcategory)'
+                  : 'No subcategories',
+            },
+            ...subcategories.map((subcategory) => ({ value: subcategory._id, label: subcategory.name })),
+          ]}
+          placeholder={
+            !selectedCategory
               ? 'Choose a category first'
               : subcategories.length > 0
                 ? 'Category only (no subcategory)'
-                : 'No subcategories'}
-          </option>
-          {subcategories.map((subcategory) => (
-            <option key={subcategory._id} value={subcategory._id}>{subcategory.name}</option>
-          ))}
-        </select>
-      </label>
+                : 'No subcategories'
+          }
+          disabled={!selectedCategory || subcategories.length === 0}
+          value={subcategoryValue}
+        />
+      </div>
     </div>
   );
 }

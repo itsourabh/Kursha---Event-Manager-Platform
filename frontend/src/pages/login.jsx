@@ -8,6 +8,7 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [recoveryNotice, setRecoveryNotice] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
@@ -77,6 +78,16 @@ const Login = () => {
               </button>
             </span>
           </label>
+          <div className="auth-form__recovery">
+            <button
+              className="auth-form__recovery-link"
+              onClick={() => setRecoveryNotice('Password recovery is not available yet. Please contact the site administrator.')}
+              type="button"
+            >
+              Forgot password?
+            </button>
+            {recoveryNotice && <p className="auth-form__recovery-note" role="status">{recoveryNotice}</p>}
+          </div>
           {error && <p className="auth-form__error" role="alert">{error}</p>}
           <button className="auth-form__submit" disabled={loading} type="submit">
             {loading ? 'Signing in…' : 'Log in'}

@@ -12,6 +12,8 @@ import Logout from './pages/logout';
 import Admin from './admin/Admin';
 import CalendarPage from './pages/calender';
 import Festival from './pages/Festival';
+import CustomPage from './pages/CustomPage';
+import PageFooter from './component/PageFooter';
 
 
 function NotFound() {
@@ -33,25 +35,31 @@ function AdminRoute() {
 function App() {
   return (
     <Router>
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/blogs/:idOrSlug" element={<BlogDetail />} />
-        <Route path="/blogs" element={<Blogs />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/create-account" element={<CreateAccount />} />
-        <Route path="/logout" element={<Logout />} />
-        <Route path="/calendar" element={<CalendarPage />} />
-        <Route path="/videos" element={<Videos />} />
-        {/* <Route path="/news/:idOrSlug" element={<NewsDetail />} /> */}
-        {/* <Route path="/news" element={<News />} /> */}
-        <Route path="/articles/:idOrSlug" element={<ArticleDetail />} />
-        <Route path="/articles" element={<Articles />} />
-        <Route path="/festival" element={<Festival />} />
-        <Route path="/article" element={<Articles />} />
-        <Route path="/admin" element={<AdminRoute />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+      <div className="app-shell">
+        <Navbar />
+        <div className="app-shell__content">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/blogs/:idOrSlug" element={<BlogDetail />} />
+            <Route path="/blogs" element={<Blogs />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/create-account" element={<CreateAccount />} />
+            <Route path="/logout" element={<Logout />} />
+            <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/videos" element={<Videos />} />
+            {/* <Route path="/news/:idOrSlug" element={<NewsDetail />} /> */}
+            {/* <Route path="/news" element={<News />} /> */}
+            <Route path="/articles/:idOrSlug" element={<ArticleDetail />} />
+            <Route path="/articles" element={<Articles />} />
+            <Route path="/pages/:slug" element={<CustomPage />} />
+            <Route path="/festival" element={<Festival />} />
+            <Route path="/article" element={<Articles />} />
+            <Route path="/admin" element={<AdminRoute />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </div>
+        <PageFooter />
+      </div>
     </Router>
   );
 }
